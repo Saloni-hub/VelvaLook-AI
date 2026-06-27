@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "VelvaLook AI",
+    "slug": "velvalook-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "velvalook-ai",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VelvaLook AI needs photo access so you can try beauty looks on your face."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.velvalook.ai",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.velvalook.ai",
+      "adaptiveIcon": {
+        "backgroundColor": "#fff1f2",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}

@@ -2,6 +2,12 @@
 
 # dependencies
 /node_modules
+/mobile/node_modules
+/shared/node_modules
+
+# expo
+/mobile/.expo
+/mobile/dist
 /.pnp
 .pnp.*
 .yarn/*
@@ -32,6 +38,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!/mobile/.env.example
 
 # vercel
 .vercel

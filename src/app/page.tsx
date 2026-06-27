@@ -1,65 +1,149 @@
-import Image from "next/image";
+import Link from "next/link";
+import FeatureCard, { StepCard, CTASection } from "@/components/FeatureCard";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-rose-50 via-pink-50 to-orange-50" />
+        <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-rose-200/30 blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-pink-200/30 blur-3xl" />
+
+        <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
+          <div className="max-w-2xl">
+            <span className="mb-4 inline-block rounded-full bg-rose-100 px-4 py-1.5 text-sm font-medium text-rose-600">
+              AI-Powered Beauty Platform
+            </span>
+            <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-rose-950 md:text-6xl">
+              Try your perfect look{" "}
+              <span className="bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-text text-transparent">
+                before you book
+              </span>
+            </h1>
+            <p className="mb-8 text-lg leading-relaxed text-rose-900/60 md:text-xl">
+              VelvaLook AI lets you virtually try hairstyles, makeup, and bridal looks
+              using AI — reducing decision anxiety and connecting you directly with
+              beauty professionals for a seamless try-and-book experience.
+            </p>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Link
+                href="/studio"
+                className="rounded-full bg-gradient-to-r from-rose-500 to-pink-600 px-8 py-3.5 text-center font-semibold text-white shadow-lg shadow-rose-200 transition-all hover:shadow-xl"
+              >
+                Start Virtual Try-On
+              </Link>
+              <Link
+                href="/salons"
+                className="rounded-full border border-rose-200 bg-white px-8 py-3.5 text-center font-semibold text-rose-700 transition-all hover:bg-rose-50"
+              >
+                Find a Professional
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-12 text-center">
+          <h2 className="mb-3 text-3xl font-bold text-rose-950">Why VelvaLook AI?</h2>
+          <p className="text-rose-900/50">
+            Confidence in every choice, powered by artificial intelligence
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="grid gap-6 md:grid-cols-3">
+          <FeatureCard
+            icon="✨"
+            title="AI Virtual Try-On"
+            description="Upload your photo and get personalized hairstyle, makeup, and bridal look recommendations tailored to your unique features."
+          />
+          <FeatureCard
+            icon="💄"
+            title="Smart Recommendations"
+            description="Our OpenAI-powered stylist analyzes your face shape, skin tone, and hair type to suggest looks that truly complement you."
+          />
+          <FeatureCard
+            icon="📅"
+            title="Book Instantly"
+            description="Found a look you love? Connect with verified beauty professionals near you and book your appointment in seconds."
+          />
         </div>
-      </main>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-gradient-to-b from-rose-50/50 to-transparent py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="mb-3 text-3xl font-bold text-rose-950">How It Works</h2>
+            <p className="text-rose-900/50">Three simple steps to your perfect look</p>
+          </div>
+          <div className="grid gap-12 md:grid-cols-3">
+            <StepCard
+              step={1}
+              title="Upload Your Photo"
+              description="Take or upload a clear photo. Our AI analyzes your features to understand what suits you best."
+            />
+            <StepCard
+              step={2}
+              title="Explore AI Looks"
+              description="Browse personalized recommendations for hairstyles, makeup, or bridal looks — with AI-generated previews."
+            />
+            <StepCard
+              step={3}
+              title="Book & Glow"
+              description="Love a look? Book directly with a nearby beauty professional and walk in with confidence."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Categories preview */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-12 text-center">
+          <h2 className="mb-3 text-3xl font-bold text-rose-950">Explore Categories</h2>
+          <p className="text-rose-900/50">Whatever the occasion, we have you covered</p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            {
+              title: "Hairstyles",
+              desc: "From bobs to braids, find cuts and styles that frame your face perfectly.",
+              emoji: "💇‍♀️",
+              href: "/studio?category=hairstyle",
+            },
+            {
+              title: "Makeup",
+              desc: "Natural glow to bold glam — discover looks for every mood and event.",
+              emoji: "💋",
+              href: "/studio?category=makeup",
+            },
+            {
+              title: "Bridal Looks",
+              desc: "Your wedding day deserves perfection. Explore timeless and trendy bridal styles.",
+              emoji: "👰",
+              href: "/studio?category=bridal",
+            },
+          ].map((cat) => (
+            <Link
+              key={cat.title}
+              href={cat.href}
+              className="group rounded-2xl border border-rose-100 bg-white p-8 text-center shadow-sm transition-all hover:border-rose-200 hover:shadow-lg"
+            >
+              <div className="mb-4 text-5xl">{cat.emoji}</div>
+              <h3 className="mb-2 text-xl font-semibold text-rose-950 group-hover:text-rose-600">
+                {cat.title}
+              </h3>
+              <p className="text-sm text-rose-900/50">{cat.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-6 pb-20">
+        <CTASection />
+      </section>
     </div>
   );
 }

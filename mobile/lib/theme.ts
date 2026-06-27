@@ -1,0 +1,15 @@
+export const colors = {
+  background: "#fffbf9",
+  foreground: "#4a1d2e",
+  rose50: "#fff1f2",
+  rose100: "#ffe4e6",
+  rose200: "#fecdd3",
+  rose500: "#f43f5e",
+  rose600: "#e11d48",
+  rose700: "#be123c",
+  rose950: "#4c0519",
+  pink600: "#db2777",
+  white: "#ffffff",
+  muted: "rgba(76, 5, 25, 0.6)",
+  mutedLight: "rgba(76, 5, 25, 0.4)",
+};
