@@ -15,6 +15,8 @@ import { useLocalSearchParams } from "expo-router";
 import {
   CATEGORY_LABELS,
   LOOK_CATALOG,
+  MAX_USER_PHOTOS,
+  getTryOnLabel,
   type AnalysisResult,
   type LookCategory,
   type StyleRecommendation,
@@ -22,7 +24,7 @@ import {
 import { analyzePhoto, generatePreview, getRecommendations } from "../../lib/api";
 import { colors } from "../../lib/theme";
 
-const CATEGORIES: LookCategory[] = ["hairstyle", "makeup", "bridal"];
+const CATEGORIES: LookCategory[] = ["hairstyle", "makeup", "bridal", "hair-color", "nails"];
 
 export default function StudioScreen() {
   const params = useLocalSearchParams<{ category?: string }>();
@@ -32,7 +34,8 @@ export default function StudioScreen() {
       : "hairstyle";
 
   const [category, setCategory] = useState<LookCategory>(initialCategory);
-  const [image, setImage] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [preferences, setPreferences] = useState("");
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [recommendations, setRecommendations] = useState<StyleRecommendation[]>([]);
@@ -52,12 +55,29 @@ export default function StudioScreen() {
       mediaTypes: ["images"],
       quality: 0.8,
       base64: true,
+      allowsMultipleSelection: true,
+      selectionLimit: MAX_USER_PHOTOS - images.length,
     });
 
-    if (!result.canceled && result.assets[0]?.base64) {
-      const mime = result.assets[0].mimeType ?? "image/jpeg";
-      setImage(`data:${mime};base64,${result.assets[0].base64}`);
+    if (!result.canceled && result.assets.length > 0) {
+      const added = result.assets
+        .filter((a) => a.base64)
+        .map((a) => `data:${a.mimeType ?? "image/jpeg"};base64,${a.base64}`);
+      setImages((prev) => [...prev, ...added].slice(0, MAX_USER_PHOTOS));
     }
+  }, [images.length]);
+
+  const removeImage = useCallback((index: number) => {
+    setImages((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      setActiveImageIndex((current) => {
+        if (next.length === 0) return 0;
+        if (current >= next.length) return next.length - 1;
+        if (current > index) return current - 1;
+        return current;
+      });
+      return next;
+    });
   }, []);
 
   const handleAnalyze = useCallback(async () => {
@@ -69,8 +89,8 @@ export default function StudioScreen() {
     try {
       let analysisData: AnalysisResult | null = null;
 
-      if (image) {
-        const res = await analyzePhoto(image, category);
+      if (images.length > 0) {
+        const res = await analyzePhoto(images, category);
         analysisData = res.analysis;
         setAnalysis(analysisData);
       }
@@ -83,18 +103,24 @@ export default function StudioScreen() {
     } finally {
       setLoading(false);
     }
-  }, [image, category, preferences]);
+  }, [images, category, preferences]);
 
   const handlePreview = useCallback(
     async (rec: StyleRecommendation) => {
-      if (!image) {
-        Alert.alert("Photo required", "Upload your photo first to preview on your face.");
+      if (images.length === 0) {
+        Alert.alert("Photo required", "Upload at least one photo first.");
         return;
       }
 
       setGeneratingTitle(rec.title);
       try {
-        const res = await generatePreview(rec.title, category, rec.description, image);
+        const res = await generatePreview(
+          rec.title,
+          category,
+          rec.description,
+          images,
+          activeImageIndex
+        );
         setPreviewsByTitle((prev) => ({ ...prev, [rec.title]: res.imageUrl }));
       } catch (err) {
         Alert.alert("Preview failed", err instanceof Error ? err.message : "Could not generate preview");
@@ -102,8 +128,11 @@ export default function StudioScreen() {
         setGeneratingTitle(null);
       }
     },
-    [image, category]
+    [images, activeImageIndex, category]
   );
+
+  const previewIndex = Math.min(activeImageIndex, Math.max(images.length - 1, 0));
+  const tryOnLabel = getTryOnLabel(category);
 
   const catalogLooks = LOOK_CATALOG.filter((l) => l.category === category);
 
@@ -111,7 +140,7 @@ export default function StudioScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.heading}>Virtual Try-On Studio</Text>
       <Text style={styles.subheading}>
-        Upload your photo, pick a category, and let AI find your perfect look
+        Upload your photos, pick a category, and let AI find your perfect look
       </Text>
 
       <View style={styles.tabs}>
@@ -132,16 +161,39 @@ export default function StudioScreen() {
       </View>
 
       <Pressable onPress={pickImage} style={styles.uploadBox}>
-        {image ? (
-          <Image source={{ uri: image }} style={styles.uploadImage} />
+        {images.length > 0 ? (
+          <Image source={{ uri: images[previewIndex] }} style={styles.uploadImage} />
         ) : (
           <View style={styles.uploadPlaceholder}>
             <Text style={styles.uploadEmoji}>📸</Text>
-            <Text style={styles.uploadTitle}>Upload your photo</Text>
-            <Text style={styles.uploadHint}>Tap to choose from gallery</Text>
+            <Text style={styles.uploadTitle}>Upload your photos</Text>
+            <Text style={styles.uploadHint}>Tap to choose one or more from gallery</Text>
           </View>
         )}
       </Pressable>
+
+      {images.length > 0 && (
+        <View style={styles.thumbRow}>
+          {images.map((uri, i) => (
+            <View key={`${i}-${uri.slice(0, 20)}`} style={styles.thumbWrap}>
+              <Pressable onPress={() => setActiveImageIndex(i)}>
+                <Image
+                  source={{ uri }}
+                  style={[styles.thumb, i === previewIndex && styles.thumbActive]}
+                />
+              </Pressable>
+              <Pressable onPress={() => removeImage(i)} style={styles.thumbRemove}>
+                <Text style={styles.thumbRemoveText}>×</Text>
+              </Pressable>
+            </View>
+          ))}
+          {images.length < MAX_USER_PHOTOS && (
+            <Pressable onPress={pickImage} style={styles.addThumb}>
+              <Text style={styles.addThumbText}>+</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
       <Text style={styles.label}>Style preferences (optional)</Text>
       <TextInput
@@ -162,7 +214,7 @@ export default function StudioScreen() {
           <ActivityIndicator color={colors.white} />
         ) : (
           <Text style={styles.primaryButtonText}>
-            {image ? "Analyze & Get Recommendations" : "Get AI Recommendations"}
+            {images.length > 0 ? "Analyze & Get Recommendations" : "Get AI Recommendations"}
           </Text>
         )}
       </Pressable>
@@ -191,9 +243,9 @@ export default function StudioScreen() {
         </View>
       )}
 
-      {hasResults && !image && (
+      {hasResults && images.length === 0 && (
         <Text style={styles.warning}>
-          Upload your photo to try these looks on your face.
+          Upload photos to try these looks on your photo.
         </Text>
       )}
 
@@ -208,11 +260,11 @@ export default function StudioScreen() {
               {!previewsByTitle[rec.title] && (
                 <Pressable
                   onPress={() => handlePreview(rec)}
-                  disabled={!image || !!generatingTitle}
+                  disabled={images.length === 0 || !!generatingTitle}
                   style={styles.previewButton}
                 >
                   <Text style={styles.previewButtonText}>
-                    {generatingTitle === rec.title ? "Applying..." : "Try on My Face"}
+                    {generatingTitle === rec.title ? "Applying..." : tryOnLabel}
                   </Text>
                 </Pressable>
               )}
@@ -265,6 +317,40 @@ const styles = StyleSheet.create({
   uploadEmoji: { fontSize: 40, marginBottom: 8 },
   uploadTitle: { fontSize: 16, fontWeight: "600", color: colors.rose950 },
   uploadHint: { fontSize: 13, color: colors.mutedLight, marginTop: 4 },
+  thumbRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
+  thumbWrap: { position: "relative" },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.rose100,
+  },
+  thumbActive: { borderColor: colors.rose600 },
+  thumbRemove: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.rose600,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  thumbRemoveText: { color: colors.white, fontSize: 14, lineHeight: 16 },
+  addThumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: colors.rose200,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.rose50,
+  },
+  addThumbText: { fontSize: 24, color: colors.rose400 },
   label: { fontSize: 13, fontWeight: "600", color: colors.rose950, marginBottom: 6 },
   textarea: {
     borderWidth: 1,

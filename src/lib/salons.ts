@@ -1,1 +1,1 @@
-export * from "../../shared/salons";
+export * from "../../shared/parlors-data";

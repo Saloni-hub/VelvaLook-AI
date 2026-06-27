@@ -23,7 +23,7 @@ export const LOOK_CATALOG: LookOption[] = [
     category: "hairstyle",
     description: "70s-inspired curtain bangs with long layers",
     tags: ["trendy", "long", "youthful"],
-    imageUrl: "https://images.unsplash.com/photo-1492106087820-71f1a00d0741?w=400&h=500&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=500&fit=crop",
   },
   {
     id: "mk-1",
@@ -63,7 +63,7 @@ export const LOOK_CATALOG: LookOption[] = [
     category: "bridal",
     description: "Loose braids with wildflowers and golden highlights",
     tags: ["bohemian", "outdoor", "natural"],
-    imageUrl: "https://images.unsplash.com/photo-1465495976277-4387d47b8925?w=400&h=500&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1606800052052-a08af7148866?w=400&h=500&fit=crop",
   },
   {
     id: "br-3",
@@ -73,10 +73,60 @@ export const LOOK_CATALOG: LookOption[] = [
     tags: ["modern", "minimal", "chic"],
     imageUrl: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400&h=500&fit=crop",
   },
+  {
+    id: "hc-1",
+    name: "Honey Balayage",
+    category: "hair-color",
+    description: "Warm honey-toned balayage with natural grow-out",
+    tags: ["balayage", "warm", "natural"],
+    imageUrl: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=400&h=500&fit=crop",
+  },
+  {
+    id: "hc-2",
+    name: "Rich Auburn",
+    category: "hair-color",
+    description: "Deep auburn red with subtle highlights",
+    tags: ["red", "auburn", "bold"],
+    imageUrl: "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=400&h=500&fit=crop",
+  },
+  {
+    id: "hc-3",
+    name: "Ash Blonde",
+    category: "hair-color",
+    description: "Cool-toned ash blonde all-over color",
+    tags: ["blonde", "cool", "ash"],
+    imageUrl: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&h=500&fit=crop",
+  },
+  {
+    id: "nl-1",
+    name: "French Gel Extensions",
+    category: "nails",
+    description: "Classic French tip almond-shaped gel extensions",
+    tags: ["french", "gel", "classic"],
+    imageUrl: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&h=500&fit=crop",
+  },
+  {
+    id: "nl-2",
+    name: "Nude Coffin Nails",
+    category: "nails",
+    description: "Long coffin shape with nude pink gel polish",
+    tags: ["coffin", "nude", "trendy"],
+    imageUrl: "https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=400&h=500&fit=crop",
+  },
+  {
+    id: "nl-3",
+    name: "Bridal Crystal Nails",
+    category: "nails",
+    description: "Elegant bridal nail art with crystals and pearls",
+    tags: ["bridal", "crystal", "glam"],
+    imageUrl: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=500&fit=crop",
+  },
 ];
 
 export const CATEGORY_LABELS: Record<string, string> = {
   hairstyle: "Hairstyles",
   makeup: "Makeup",
   bridal: "Bridal Looks",
+  "hair-color": "Hair Color",
+  nails: "Nail Extensions",
 };

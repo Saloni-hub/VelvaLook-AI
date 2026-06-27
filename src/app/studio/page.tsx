@@ -3,20 +3,22 @@
 import { Suspense, useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import PhotoUpload from "@/components/PhotoUpload";
 import LookResults from "@/components/LookResults";
+import SafeImage from "@/components/SafeImage";
 import { LOOK_CATALOG, CATEGORY_LABELS } from "@/lib/looks";
+import { getPreviewUploadError } from "@/lib/try-on-copy";
 import type { AnalysisResult, LookCategory, StyleRecommendation } from "@/lib/types";
 
-const CATEGORIES: LookCategory[] = ["hairstyle", "makeup", "bridal"];
+const CATEGORIES: LookCategory[] = ["hairstyle", "makeup", "bridal", "hair-color", "nails"];
 
 function StudioContent() {
   const searchParams = useSearchParams();
   const initialCategory = (searchParams.get("category") as LookCategory) || "hairstyle";
 
   const [category, setCategory] = useState<LookCategory>(initialCategory);
-  const [image, setImage] = useState<string | null>(null);
+  const [images, setImages] = useState<string[]>([]);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [preferences, setPreferences] = useState("");
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [recommendations, setRecommendations] = useState<StyleRecommendation[]>([]);
@@ -37,11 +39,11 @@ function StudioContent() {
     try {
       let analysisData: AnalysisResult | null = null;
 
-      if (image) {
+      if (images.length > 0) {
         const analyzeRes = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image, category }),
+          body: JSON.stringify({ images, category }),
         });
         const analyzeJson = await analyzeRes.json();
         if (!analyzeRes.ok) throw new Error(analyzeJson.error);
@@ -68,12 +70,12 @@ function StudioContent() {
     } finally {
       setLoading(false);
     }
-  }, [image, category, preferences]);
+  }, [images, category, preferences]);
 
   const handleGeneratePreview = useCallback(
     async (rec: StyleRecommendation) => {
-      if (!image) {
-        setError("Please upload your photo first to preview looks on your face.");
+      if (images.length === 0) {
+        setError(getPreviewUploadError(category));
         return;
       }
 
@@ -87,7 +89,8 @@ function StudioContent() {
             lookTitle: rec.title,
             category,
             description: rec.description,
-            image,
+            images,
+            imageIndex: activeImageIndex,
           }),
         });
         const data = await res.json();
@@ -99,7 +102,7 @@ function StudioContent() {
         setGeneratingPreviewTitle(null);
       }
     },
-    [category, image]
+    [category, images, activeImageIndex]
   );
 
   const catalogLooks = LOOK_CATALOG.filter((l) => l.category === category);
@@ -111,7 +114,7 @@ function StudioContent() {
           Virtual Try-On Studio
         </h1>
         <p className="text-rose-900/50">
-          Upload your photo, pick a category, and let AI find your perfect look
+          Upload your photos, pick a category, and let AI find your perfect look
         </p>
       </div>
 
@@ -138,7 +141,13 @@ function StudioContent() {
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Left: Upload & preferences */}
         <div className="space-y-6">
-          <PhotoUpload onImageSelect={setImage} currentImage={image} />
+          <PhotoUpload
+            images={images}
+            onImagesChange={setImages}
+            activeIndex={activeImageIndex}
+            onActiveIndexChange={setActiveImageIndex}
+            category={category}
+          />
 
           <div>
             <label className="mb-2 block text-sm font-medium text-rose-900">
@@ -158,7 +167,7 @@ function StudioContent() {
             disabled={loading}
             className="w-full rounded-full bg-gradient-to-r from-rose-500 to-pink-600 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg disabled:opacity-50"
           >
-            {loading ? "Analyzing with AI..." : image ? "Analyze & Get Recommendations" : "Get AI Recommendations"}
+            {loading ? "Analyzing with AI..." : images.length > 0 ? "Analyze & Get Recommendations" : "Get AI Recommendations"}
           </button>
 
           {error && (
@@ -180,7 +189,8 @@ function StudioContent() {
               analysis={analysis}
               recommendations={recommendations}
               previewsByTitle={previewsByTitle}
-              hasUploadedPhoto={!!image}
+              category={category}
+              hasUploadedPhoto={images.length > 0}
               isLoading={loading}
               onGeneratePreview={handleGeneratePreview}
               generatingPreviewTitle={generatingPreviewTitle}
@@ -197,10 +207,11 @@ function StudioContent() {
                     className="overflow-hidden rounded-xl border border-rose-100 bg-white shadow-sm transition-all hover:shadow-md"
                   >
                     <div className="relative aspect-[4/5]">
-                      <Image
+                      <SafeImage
                         src={look.imageUrl}
                         alt={look.name}
                         fill
+                        fallbackKind={look.category}
                         className="object-cover"
                         sizes="(max-width: 640px) 50vw, 25vw"
                       />
@@ -220,11 +231,8 @@ function StudioContent() {
       {step === "results" && recommendations.length > 0 && (
         <div className="mt-12 text-center">
           <p className="mb-4 text-rose-900/60">Love a look? Book with a professional near you.</p>
-          <Link
-            href="/salons"
-            className="inline-block rounded-full border border-rose-200 bg-white px-8 py-3 font-semibold text-rose-700 transition-all hover:bg-rose-50"
-          >
-            Find Beauty Professionals →
+          <Link href="/parlors" className="inline-block rounded-full border border-rose-200 bg-white px-8 py-3 font-semibold text-rose-700 transition-all hover:bg-rose-50">
+            Browse Partner Parlors →
           </Link>
         </div>
       )}

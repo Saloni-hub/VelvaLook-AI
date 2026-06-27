@@ -34,10 +34,10 @@ export default function Home() {
                 Start Virtual Try-On
               </Link>
               <Link
-                href="/salons"
+                href="/parlors"
                 className="rounded-full border border-rose-200 bg-white px-8 py-3.5 text-center font-semibold text-rose-700 transition-all hover:bg-rose-50"
               >
-                Find a Professional
+                Browse Partner Parlors
               </Link>
             </div>
           </div>
@@ -54,19 +54,19 @@ export default function Home() {
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           <FeatureCard
-            icon="✨"
-            title="AI Virtual Try-On"
-            description="Upload your photo and get personalized hairstyle, makeup, and bridal look recommendations tailored to your unique features."
+            icon="🏪"
+            title="Parlor Look Books"
+            description="Each salon has its own portfolio — try their real hairstyles and bridal looks on your face, not generic AI styles."
           />
           <FeatureCard
-            icon="💄"
-            title="Smart Recommendations"
-            description="Our OpenAI-powered stylist analyzes your face shape, skin tone, and hair type to suggest looks that truly complement you."
+            icon="📋"
+            title="Stylist Brief"
+            description="Your analysis, chosen look, and allergies are sent to the stylist before you arrive — zero surprises."
           />
           <FeatureCard
-            icon="📅"
-            title="Book Instantly"
-            description="Found a look you love? Connect with verified beauty professionals near you and book your appointment in seconds."
+            icon="👰"
+            title="Bridal Packages"
+            description="Build trial, mehendi, sangeet, and wedding day packages with cultural styles — South Indian, North Indian, and more."
           />
         </div>
       </section>
@@ -104,7 +104,7 @@ export default function Home() {
           <h2 className="mb-3 text-3xl font-bold text-rose-950">Explore Categories</h2>
           <p className="text-rose-900/50">Whatever the occasion, we have you covered</p>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {[
             {
               title: "Hairstyles",
@@ -123,6 +123,18 @@ export default function Home() {
               desc: "Your wedding day deserves perfection. Explore timeless and trendy bridal styles.",
               emoji: "👰",
               href: "/studio?category=bridal",
+            },
+            {
+              title: "Hair Color",
+              desc: "Try balayage, highlights, and bold colors on your actual hair.",
+              emoji: "🎨",
+              href: "/studio?category=hair-color",
+            },
+            {
+              title: "Nail Extensions",
+              desc: "Preview gel extensions and nail art on your hands.",
+              emoji: "💅",
+              href: "/studio?category=nails",
             },
           ].map((cat) => (
             <Link

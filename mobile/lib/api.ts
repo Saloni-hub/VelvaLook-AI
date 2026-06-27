@@ -20,8 +20,8 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export async function analyzePhoto(image: string, category: LookCategory) {
-  return post<{ analysis: AnalysisResult }>("/api/analyze", { image, category });
+export async function analyzePhoto(images: string[], category: LookCategory) {
+  return post<{ analysis: AnalysisResult }>("/api/analyze", { images, category });
 }
 
 export async function getRecommendations(
@@ -40,13 +40,15 @@ export async function generatePreview(
   lookTitle: string,
   category: LookCategory,
   description: string,
-  image: string
+  images: string[],
+  imageIndex = 0
 ) {
   return post<{ imageUrl: string }>("/api/generate-preview", {
     lookTitle,
     category,
     description,
-    image,
+    images,
+    imageIndex,
   });
 }
 

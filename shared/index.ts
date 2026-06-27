@@ -1,3 +1,5 @@
 export * from "./types";
 export * from "./looks";
-export * from "./salons";
+export * from "./parlors-data";
+export * from "./try-on-copy";
+export * from "./user-images";

@@ -1,5 +1,5 @@
 import OpenAI, { toFile } from "openai";
-import type { LookCategory } from "./types";
+import type { LookCategory } from "@/lib/types";
 
 const EDIT_MODELS = ["gpt-image-1.5", "gpt-image-1", "gpt-image-2"] as const;
 
@@ -17,18 +17,28 @@ function parseDataUrl(dataUrl: string) {
 function buildFaceEditPrompt(category: LookCategory, lookTitle: string, description: string) {
   const categoryInstructions: Record<LookCategory, string> = {
     hairstyle:
-      "Change ONLY the hairstyle. Keep the same face, facial structure, skin tone, expression, makeup, clothing, and background.",
+      "Change ONLY the hairstyle and cut. Keep the same face, hair color, nails, skin tone, expression, makeup, clothing, and background.",
     makeup:
-      "Apply ONLY the makeup described. Keep the same face, facial features, skin tone, expression, hairstyle, clothing, and background.",
+      "Apply ONLY the makeup described. Keep the same face, facial features, skin tone, expression, hairstyle, hair color, nails, clothing, and background.",
     bridal:
-      "Apply the bridal hairstyle and makeup look. Keep the same person's exact face, identity, skin tone, and expression.",
+      "Apply the bridal hairstyle and makeup look. Keep the same person's exact face, identity, skin tone, hair color, nails, and expression.",
+    "hair-color":
+      "Change ONLY the hair color as described — keep the exact same hairstyle, length, and texture. Preserve the same face, facial features, skin tone, expression, nails, hands, makeup, clothing, and background. Apply the new color to THIS person's actual hair visible in the photo.",
+    nails:
+      "Apply ONLY the nail extension/style on THIS person's hands. Change ONLY the nails — keep the same skin tone, hand shape, and background. If the photo shows only hands with no face, edit the nails only and do not add or invent a face.",
   };
+
+  const preserveIdentity =
+    category === "nails"
+      ? `CRITICAL: Preserve the person's hands and skin tone. Only modify the nails. Do not require or invent a face if the photo shows hands only.`
+      : `CRITICAL: This must be the SAME person — preserve their face, eyes, nose, lips, jawline, and skin tone exactly. Do not generate a different face or a new person.`;
 
   return [
     `Virtual beauty try-on edit for this exact person in the photo.`,
     `Apply the "${lookTitle}" ${category} look: ${description}`,
     categoryInstructions[category],
-    `CRITICAL: This must be the SAME person — preserve their face, eyes, nose, lips, jawline, and skin tone exactly. Do not generate a different face or a new person.`,
+    preserveIdentity,
+    `If the photo shows face, hair, and nails together, only modify the specific area for this ${category} category while leaving everything else untouched.`,
     `Photorealistic salon-quality result.`,
   ].join(" ");
 }

@@ -1,11 +1,13 @@
 "use client";
 
-import type { AnalysisResult, StyleRecommendation } from "@/lib/types";
+import type { AnalysisResult, LookCategory, StyleRecommendation } from "@/lib/types";
+import { getTryOnLabel } from "@/lib/try-on-copy";
 
 interface LookResultsProps {
   analysis: AnalysisResult | null;
   recommendations: StyleRecommendation[];
   previewsByTitle: Record<string, string>;
+  category?: LookCategory;
   hasUploadedPhoto?: boolean;
   isLoading?: boolean;
   onGeneratePreview?: (rec: StyleRecommendation) => void;
@@ -16,6 +18,7 @@ export default function LookResults({
   analysis,
   recommendations,
   previewsByTitle,
+  category = "hairstyle",
   hasUploadedPhoto = false,
   isLoading,
   onGeneratePreview,
@@ -35,16 +38,26 @@ export default function LookResults({
     return null;
   }
 
+  const isNailsOnly = category === "nails";
+  const tryOnLabel = getTryOnLabel(category);
+
   return (
     <div className="space-y-8">
       {analysis && (
         <div className="rounded-2xl border border-rose-100 bg-white p-6 shadow-sm">
           <h3 className="mb-4 text-lg font-semibold text-rose-950">Your Beauty Profile</h3>
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
-            <ProfileTag label="Face Shape" value={analysis.faceShape} />
+            {!isNailsOnly && <ProfileTag label="Face Shape" value={analysis.faceShape} />}
             <ProfileTag label="Skin Tone" value={analysis.skinTone} />
-            <ProfileTag label="Hair Type" value={analysis.hairType} />
+            {!isNailsOnly && <ProfileTag label="Hair Type" value={analysis.hairType} />}
+            {isNailsOnly && analysis.nailState && <ProfileTag label="Nails" value={analysis.nailState} />}
           </div>
+          {!isNailsOnly && (analysis.hairColor || analysis.nailState) && (
+            <div className="mb-4 grid gap-4 sm:grid-cols-2">
+              {analysis.hairColor && <ProfileTag label="Hair Color" value={analysis.hairColor} />}
+              {analysis.nailState && <ProfileTag label="Nails" value={analysis.nailState} />}
+            </div>
+          )}
           {analysis.features.length > 0 && (
             <div className="mb-4 flex flex-wrap gap-2">
               {analysis.features.map((f) => (
@@ -63,7 +76,7 @@ export default function LookResults({
 
       {recommendations.length > 0 && !hasUploadedPhoto && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Upload your photo on the left to try these looks on your face.
+          Upload your photos on the left to try these looks {isNailsOnly ? "on your hands" : "on your photo"}.
         </p>
       )}
 
@@ -93,11 +106,11 @@ export default function LookResults({
                       title={
                         hasUploadedPhoto
                           ? "Preview this look on your photo"
-                          : "Upload your photo first to preview on your face"
+                          : `Upload your photo first to ${tryOnLabel.toLowerCase()}`
                       }
                       className="shrink-0 rounded-full bg-rose-50 px-4 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {isGenerating ? "Applying look..." : "Try on My Face"}
+                      {isGenerating ? "Applying look..." : tryOnLabel}
                     </button>
                   )}
                 </div>

@@ -2,8 +2,10 @@ import Link from "next/link";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/studio", label: "Try-On Studio" },
-  { href: "/salons", label: "Find Professionals" },
+  { href: "/parlors", label: "Parlors" },
+  { href: "/studio", label: "Try-On" },
+  { href: "/bridal", label: "Bridal" },
+  { href: "/profile", label: "My Profile" },
 ];
 
 export default function Navbar() {
@@ -19,7 +21,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -33,7 +35,7 @@ export default function Navbar() {
 
         <Link
           href="/studio"
-          className="rounded-full bg-gradient-to-r from-rose-500 to-pink-600 px-5 py-2 text-sm font-medium text-white shadow-md shadow-rose-200 transition-all hover:shadow-lg hover:shadow-rose-300"
+          className="rounded-full bg-gradient-to-r from-rose-500 to-pink-600 px-5 py-2 text-sm font-medium text-white shadow-md"
         >
           Try a Look
         </Link>

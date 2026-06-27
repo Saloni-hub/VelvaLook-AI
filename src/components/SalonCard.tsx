@@ -1,5 +1,6 @@
 "use client";
 
+import SafeImage from "@/components/SafeImage";
 import type { SalonProfessional } from "@/lib/types";
 
 interface SalonCardProps {
@@ -11,10 +12,12 @@ export default function SalonCard({ professional, onBook }: SalonCardProps) {
   return (
     <div className="rounded-2xl border border-rose-100 bg-white p-6 shadow-sm transition-all hover:border-rose-200 hover:shadow-md">
       <div className="mb-4 flex items-start gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <SafeImage
           src={professional.imageUrl}
           alt={professional.name}
+          width={64}
+          height={64}
+          fallbackKind="stylist"
           className="h-16 w-16 rounded-full object-cover ring-2 ring-rose-100"
         />
         <div className="flex-1">

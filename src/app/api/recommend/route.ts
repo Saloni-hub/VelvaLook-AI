@@ -16,6 +16,8 @@ export async function POST(request: NextRequest) {
       hairstyle: "hairstyles that would complement their features",
       makeup: "makeup looks that would enhance their natural beauty",
       bridal: "bridal looks that would suit their features and style",
+      "hair-color": "hair color transformations (balayage, highlights, global color) suited to their skin tone and current hair",
+      nails: "nail extension styles and nail art suited to their hands and personal style",
     };
 
     const response = await openai.chat.completions.create({

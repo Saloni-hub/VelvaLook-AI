@@ -56,7 +56,7 @@ export function CTASection() {
           href="/salons"
           className="rounded-full border-2 border-white/30 px-8 py-3 font-semibold text-white transition-all hover:bg-white/10"
         >
-          Browse Professionals
+          Browse Parlors
         </Link>
       </div>
     </section>
